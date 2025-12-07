@@ -1,0 +1,37 @@
+[
+    {
+        "title": "Data Analyst",
+        "skills": ["sql", "excel", "python", "data visualization", "statistics"],
+        "salary": "$65,000 - $90,000"
+    },
+    {
+        "title": "Business Analyst",
+        "skills": ["sql", "excel", "communication", "requirements gathering", "process modeling"],
+        "salary": "$70,000 - $95,000"
+    },
+    {
+        "title": "Junior Software Developer",
+        "skills": ["python", "git", "html", "css", "javascript"],
+        "salary": "$70,000 - $100,000"
+    },
+    {
+        "title": "Cybersecurity Analyst",
+        "skills": ["networking", "linux", "security fundamentals", "python"],
+        "salary": "$75,000 - $105,000"
+    },
+    {
+        "title": "Product Analyst",
+        "skills": ["sql", "excel", "data visualization", "stakeholder communication", "storytelling with data"],
+        "salary": "$75,000 - $105,000"
+    },
+    {
+        "title": "IT Support Specialist",
+        "skills": ["troubleshooting", "customer support", "windows", "networking", "ticketing systems"],
+        "salary": "$55,000 - $75,000"
+    },
+    {
+        "title": "QA / Test Analyst",
+        "skills": ["test cases", "attention to detail", "bug reporting", "basic sql", "documentation"],
+        "salary": "$60,000 - $85,000"
+    }
+]

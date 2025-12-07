@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>AI Career & Skills Analyzer</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="container">
+    <h1>AI Career & Skills Analyzer</h1>
+    <p>Enter your skills separated by commas (e.g. <em>python, sql, excel</em>).</p>
+    <input id="skills" type="text" placeholder="python, sql, excel">
+    <button id="analyze-btn">Analyze</button>
+    <div id="results"></div>
+  </div>
+  <script>
+    document.getElementById("analyze-btn").addEventListener("click", () => {
+      const raw = document.getElementById("skills").value;
+      const skills = raw.split(",").map(s => s.trim()).filter(Boolean);
+      fetch("/analyze", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({ skills })
+      })
+      .then(res => res.json())
+      .then(data => {
+        const resultsDiv = document.getElementById("results");
+        resultsDiv.innerHTML = "";
+        if (!data.length) {
+          resultsDiv.innerHTML = "<p>No matches found yet. Try adding more skills.</p>";
+          return;
+        }
+        data.forEach(item => {
+          const card = document.createElement("div");
+          card.className = "card";
+          card.innerHTML = `
+            <h2>${item.role}</h2>
+            <p><strong>Match score:</strong> ${item.match_score}</p>
+            <p><strong>Salary range:</strong> ${item.salary}</p>
+            <p><strong>Missing skills:</strong> ${item.missing_skills.join(", ") || "None 🎉"}</p>
+          `;
+          resultsDiv.appendChild(card);
+        });
+      })
+      .catch(err => {
+        console.error(err);
+        document.getElementById("results").innerHTML = "<p>Something went wrong.</p>";
+      });
+    });
+  </script>
+</body>
+</html>
