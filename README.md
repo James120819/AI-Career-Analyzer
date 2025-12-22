@@ -1,23 +1,31 @@
 # AI Career & Skills Analyzer
 
-A full stack Flask web application that analyzes user skills and matches them to potential career paths based on role requirements, salary data, and skill overlap. The application uses SQLite for persistent backend storage and demonstrates modern backend development practices.
+An interactive web application that analyzes a user's current skill set and compares it against common tech roles to identify match scores, missing skills, salary ranges, and a personalized skill gap learning plan. 
 
 # Features
 
-- Skill input and real time career analysis
-- Matches users to multiple tech roles
-- Calculates skill match scores
-- Identifies missing skills for each role
-- Displays estimated salary ranges
-- Clean and modern UI
+- Analyze user entered skills against predefined career roles
+- Matches score calculation based on overlapping skills
+- Salary range estimates per role
+- Missing skill identification
+- Skill Gap Learning Plan with actionable next steps
+- Recent search history with:
+  - Adjustable result limits
+  - Clear history functionality
+- Real time frontend updates using Fetch API
+- Persustent data storage using SQLite
 
 
 # Tech Stack
 
 - Python
 - Flask
-- HTML, CSS, JavaScript
-- JSON
+- SQLite
+
+#Frontend
+- HTML
+- CSS
+- JavaScript
 
 # Project Structure
 
@@ -26,31 +34,42 @@ AI-Career-Analyzer
 - style.css
 - templates (Folder)
 - index.html
+  - .gitignore
 - app.py
+   - career_analyzer.db
+   - database.py
 - requirements.txt
 - roles.json
 - skills.json
 
+# How It Works
 
-# How to Run the App locally
+1. User enters a list of skills
+2. Backend compares skills against predefined career roles
+3. App calculates:
+   - Match score
+   - Missing skills
+   - Salary range
+   - Skill gap learning plan
+4. Results are displayed instantly
+5. Searches are saved and can be reviewed or cleared
 
-Step 1: First clone the repository/
+# Running the App Locally
 
+1. Clone the respitory
+
+ ```bash
 git clone https://github.com/James120819/AI-Career-Analyzer.git
-
 cd AI-Career-Analyzer
 
+2. Install dependencies
 
-Step 2: Install the dependencies/
+ - pip install flask
 
-python3 -m pip install -r requirements.txt
+3. Run the app
 
+- python app.py
 
-Step 3: Run the application/
-
-python3 app.py
-
-
-Step 4: Open browser/
+4. Open in browser
 
 http://127.0.0.1:5000
