@@ -1,51 +1,167 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
+  <meta charset="UTF-8" />
   <title>AI Career & Skills Analyzer</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css" />
 </head>
 <body>
   <div class="container">
     <h1>AI Career & Skills Analyzer</h1>
-    <p>Enter your skills separated by commas (e.g. <em>python, sql, excel</em>).</p>
-    <input id="skills" type="text" placeholder="python, sql, excel">
+    <p>Enter your skills separated by commas (e.g. <em>python, sql, excel</em>)</p>
+    <input
+      id="skills"
+      type="text"
+      placeholder="python, sql, excel"
+    />
     <button id="analyze-btn">Analyze</button>
     <div id="results"></div>
+    <hr />
+    <h2>Recent Searches</h2>
+    <div style="display:flex; gap:10px; align-items:center; margin-bottom:10px;">
+      <label for="history-limit">Show:</label>
+      <select id="history-limit">
+        <option value="5">5</option>
+        <option value="10" selected>10</option>
+        <option value="25">25</option>
+        <option value="50">50</option>
+      </select>
+      <button id="clear-history-btn" type="button">
+        Clear History
+      </button>
+    </div>
+    <div id="recent-searches"></div>
   </div>
   <script>
-    document.getElementById("analyze-btn").addEventListener("click", () => {
-      const raw = document.getElementById("skills").value;
-      const skills = raw.split(",").map(s => s.trim()).filter(Boolean);
-      fetch("/analyze", {
-        method: "POST",
-        headers: {"Content-Type": "application/json"},
-        body: JSON.stringify({ skills })
-      })
-      .then(res => res.json())
-      .then(data => {
-        const resultsDiv = document.getElementById("results");
-        resultsDiv.innerHTML = "";
-        if (!data.length) {
-          resultsDiv.innerHTML = "<p>No matches found yet. Try adding more skills.</p>";
+    async function loadHistory() {
+      const recentDiv = document.getElementById("recent-searches");
+      if (!recentDiv) return;
+      const limitSelect = document.getElementById("history-limit");
+      const limit = limitSelect ? limitSelect.value : 10;
+      try {
+        const res = await fetch(`/history?limit=${encodeURIComponent(limit)}`);
+        const history = await res.json();
+        if (!Array.isArray(history) || history.length === 0) {
+          recentDiv.innerHTML = "<p>No recent searches yet.</p>";
           return;
         }
-        data.forEach(item => {
-          const card = document.createElement("div");
-          card.className = "card";
-          card.innerHTML = `
-            <h2>${item.role}</h2>
-            <p><strong>Match score:</strong> ${item.match_score}</p>
-            <p><strong>Salary range:</strong> ${item.salary}</p>
-            <p><strong>Missing skills:</strong> ${item.missing_skills.join(", ") || "None 🎉"}</p>
+        recentDiv.innerHTML = history.map(h => {
+          const missing = Array.isArray(h.missing_skills)
+            ? h.missing_skills.join(", ")
+            : "";
+          return `
+            <div class="card">
+              <h3>${h.role ?? ""}</h3>
+              <p><strong>Skills:</strong> ${h.user_skills ?? ""}</p>
+              <p><strong>Match score:</strong> ${h.match_score ?? 0}</p>
+              <p><strong>Missing:</strong> ${missing}</p>
+              <p><small>${h.created_at ?? ""}</small></p>
+            </div>
           `;
-          resultsDiv.appendChild(card);
-        });
-      })
-      .catch(err => {
-        console.error(err);
-        document.getElementById("results").innerHTML = "<p>Something went wrong.</p>";
+        }).join("");
+      } catch (err) {
+        console.error("History load failed:", err);
+        recentDiv.innerHTML = "<p>Could not load history.</p>";
+      }
+    }
+    function renderResults(data) {
+      const resultsDiv = document.getElementById("results");
+      resultsDiv.innerHTML = "";
+      if (!Array.isArray(data) || data.length === 0) {
+        resultsDiv.innerHTML =
+          "<p>No matches found. Try adding more skills.</p>";
+        return;
+      }
+      data.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <h2>${item.role ?? ""}</h2>
+          <p><strong>Match score:</strong> ${item.match_score ?? 0}</p>
+          <p><strong>Salary range:</strong> ${item.salary ?? ""}</p>
+          <p><strong>Missing skills:</strong> ${(item.missing_skills || []).join(", ")}</p>
+          <details style="margin-top:10px;">
+            <summary><strong>Skill Gap Plan</strong></summary>
+            ${
+              Array.isArray(item.skill_gap_plan) && item.skill_gap_plan.length > 0
+                ? `<ol>${
+                    item.skill_gap_plan.map(step => {
+                      if (typeof step === "string") {
+                        return `<li>${step}</li>`;
+                      }
+                      if (step && typeof step === "object") {
+                        const title =
+                          step.title ??
+                          step.skill ??
+                          step.topic ??
+                          "Learning Step";
+                        const action =
+                          step.action ??
+                          step.description ??
+                          step.task ??
+                          "";
+                        const resource =
+                          step.resource ??
+                          step.link ??
+                          "";
+                        return `
+                          <li>
+                            <strong>${title}</strong>
+                            ${action ? `<div>${action}</div>` : ""}
+                            ${
+                              resource
+                                ? `<div><a href="${resource}" target="_blank">Resource</a></div>`
+                                : ""
+                            }
+                          </li>
+                        `;
+                      }
+                      return `<li>${String(step)}</li>`;
+                    }).join("")
+                  }</ol>`
+                : `<p>No plan available.</p>`
+            }
+          </details>
+        `;
+        resultsDiv.appendChild(card);
       });
+    }
+    window.addEventListener("load", () => {
+      const analyzeBtn = document.getElementById("analyze-btn");
+      analyzeBtn.addEventListener("click", async () => {
+        const raw = document.getElementById("skills").value;
+        const skills = raw.split(",").map(s => s.trim()).filter(Boolean);
+        if (skills.length === 0) {
+          document.getElementById("results").innerHTML =
+            "<p>Please enter at least one skill.</p>";
+          return;
+        }
+        try {
+          const res = await fetch("/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ skills })
+          });
+          const data = await res.json();
+          renderResults(data);
+          loadHistory();
+        } catch (err) {
+          console.error("Analyze failed:", err);
+        }
+      });
+      const limitSelect = document.getElementById("history-limit");
+      if (limitSelect) {
+        limitSelect.addEventListener("change", loadHistory);
+      }
+      const clearBtn = document.getElementById("clear-history-btn");
+      if (clearBtn) {
+        clearBtn.addEventListener("click", async () => {
+          if (!confirm("Clear all history?")) return;
+          await fetch("/history/clear", { method: "POST" });
+          loadHistory();
+        });
+      }
+      loadHistory();
     });
   </script>
 </body>
