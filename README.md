@@ -1,8 +1,6 @@
 # AI Career & Skills Analyzer
 
-A full stack Flask web application that analyzes user skills and maps them into real tech career paths with match scoring, missing skills, and salary insights.
-This was built to help users understand job readiness and next learning steps.
-
+A full stack Flask web application that analyzes user skills and matches them to potential career paths based on role requirements, salary data, and skill overlap. The application uses SQLite for persistent backend storage and demonstrates modern backend development practices.
 
 # Features
 
